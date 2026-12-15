@@ -103,23 +103,38 @@ const isName = (token: Token | undefined): boolean =>
   token?.kind === 'word' && /^\p{Lu}\p{Ll}/u.test(token.text);
 
 export function convert(text: string, options: ConvertOptions = {}): string {
+  return renderTokens(analyze(text, options), options).join('');
+}
+
+/**
+ * The output text of each token from `analyze`, index for index: what
+ * `convert` joins. A word gets its top candidate's script; every other token
+ * is rendered under `options.digits` and `options.punctuation`.
+ *
+ * Use this when assembling output yourself, for example to let a reader pick
+ * a word's second candidate: replace that word's entry and keep the rest.
+ * Passing tokens through as `token.text` instead skips the digit and
+ * punctuation rendering, and a Latin full stop reaches bichig output.
+ */
+export function renderTokens(
+  analyzed: readonly AnalyzedToken[],
+  options: ConvertOptions = {},
+): string[] {
   const digits = options.digits ?? 'ascii';
   const punctuation = options.punctuation ?? 'ascii';
-  return analyze(text, options)
-    .map((analyzed, i, all) => {
-      const script = analyzed.candidates[0]?.script;
-      if (script !== undefined) return script;
-      // Only between two capitalised words: a compound name such as Алтан-Од.
-      // Elsewhere a hyphen has other jobs (НҮБ-д, хэл-соёл, ranges) and is left alone.
-      if (
-        punctuation === 'mongolian' &&
-        analyzed.token.text === '-' &&
-        isName(all[i - 1]?.token) &&
-        isName(all[i + 1]?.token)
-      ) {
-        return NAME_HYPHEN;
-      }
-      return renderNonWord(analyzed.token, digits, punctuation);
-    })
-    .join('');
+  return analyzed.map((token, i) => {
+    const script = token.candidates[0]?.script;
+    if (script !== undefined) return script;
+    // Only between two capitalised words: a compound name such as Алтан-Од.
+    // Elsewhere a hyphen has other jobs (НҮБ-д, хэл-соёл, ranges) and is left alone.
+    if (
+      punctuation === 'mongolian' &&
+      token.token.text === '-' &&
+      isName(analyzed[i - 1]?.token) &&
+      isName(analyzed[i + 1]?.token)
+    ) {
+      return NAME_HYPHEN;
+    }
+    return renderNonWord(token.token, digits, punctuation);
+  });
 }

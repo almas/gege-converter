@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**`renderTokens(analyzed, options)`**: the text of each token from `analyze`,
+joining to exactly what `convert` returns. A site that lets readers pick a
+word's reading built its output from `token.text`, so punctuation stayed ASCII
+even with `punctuation: 'mongolian'`; this gives it the rendered marks.
+
 **An optional context ranker.** `contextRanker(model)` scores each reading
 against its neighbouring words, on top of the frequency ranker. Pass it as
 `ranker`. `scripts/train-context-model.mjs` learns the model from parallel

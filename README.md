@@ -83,6 +83,12 @@ Ambiguity comes back as **data**, not as a silent wrong answer — so an editor
 can underline the word and offer both readings. Offsets are **code points**,
 matching gege-linter's diagnostic model; never `String.slice` with them.
 
+To build the output text yourself (say, after a reader picks a word's second
+reading), start from `renderTokens(analyze(text, opts), opts)`: one string per
+token, joining to what `convert` returns, with digits and punctuation already
+rendered. Copying `token.text` for non-word tokens skips that, and a Latin full
+stop ends up in bichig output.
+
 ⚠ **The token count is not the input's.** The two orthographies disagree about
 where words end, in both directions, so `analyze` fixes the boundary: мэдэхгүй
 and монголруу come back as **two** words, and "бодож ч" as **one**. Offsets

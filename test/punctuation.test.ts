@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { convert, renderDigits, renderPunctuation } from '../src/index.js';
+import { analyze, convert, renderDigits, renderPunctuation, renderTokens } from '../src/index.js';
 import { tokenize } from '../src/tokenize.js';
 
 /** `U+1823`-style label, so a failure names the code point instead of showing a dot. */
@@ -74,6 +74,28 @@ describe('convert', () => {
 
   test('never invents a transliteration for Latin', () => {
     expect(convert('HTML код', { punctuation: 'mongolian' })).toContain('HTML');
+  });
+});
+
+describe('renderTokens', () => {
+  const opts = { digits: 'mongolian', punctuation: 'mongolian' } as const;
+
+  test('joins to exactly what convert returns', () => {
+    for (const text of [
+      '2026 онд, 5 хүн.',
+      'Алтан-Од ирэв!',
+      'НҮБ-д... HTML код?',
+      'Би одоо удахгүй очно.',
+    ]) {
+      expect(renderTokens(analyze(text, opts), opts).join('')).toBe(convert(text, opts));
+    }
+  });
+
+  test('keeps one entry per token, so a caller can swap one word and keep the rest', () => {
+    const tokens = analyze('Би очно.', opts);
+    const out = renderTokens(tokens, opts);
+    expect(out).toHaveLength(tokens.length);
+    expect(uplus(out[out.length - 1] ?? '')).toBe('U+1803'); // MONGOLIAN FULL STOP, not the token's "."
   });
 });
 
