@@ -93,7 +93,9 @@ fork directly instead of the npm release:
 ```
 
 Pin a full SHA. npm then fetches the GitHub tarball without needing `git`,
-and the model you load was trained on exactly that build.
+and the model you load was trained on exactly that build. The repository's
+`.npmrc` (`legacy-peer-deps`) is what lets npm's install for `prepare`
+finish: without it npm crashes on vitest's peer set.
 
 ## The model is data, and it is not in this package
 
