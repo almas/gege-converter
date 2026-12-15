@@ -75,6 +75,26 @@ ruling, so the model has no way to change it.
 Train on reader-written text (`--corpus`) and these two rules can loosen,
 because the convention is then the reader's own. Re-measure before you do.
 
+## Credit
+
+The lyrics model is learned from the song-lyrics parallel corpus published in
+[tugstugi/mongolian-nlp](https://github.com/tugstugi/mongolian-nlp)
+(`bichig2cyrillic/lyrics.txt.gz`). Thank you to its author. The repository
+states no licence, so credit is courtesy, not permission: the model is used
+only on blogmn.net and is not distributed with this package.
+
+## Installing from the fork
+
+`prepare` builds `dist/` on install, so a site can depend on a commit of the
+fork directly instead of the npm release:
+
+```json
+"@gege-mn/gege-converter": "github:almas/gege-converter#<full commit sha>"
+```
+
+Pin a full SHA. npm then fetches the GitHub tarball without needing `git`,
+and the model you load was trained on exactly that build.
+
 ## The model is data, and it is not in this package
 
 The weights are learned from the corpora. The lyrics repository has no

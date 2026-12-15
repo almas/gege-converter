@@ -38,7 +38,9 @@ the script that produced it.
   fixtures built from them never do. gege-prism must never become a dependency.
 - **Naming the outside world:** encodings and converters may be named as
   technical artifacts (Tungaamal, Menksoft PUA, Saiyin). Company names, service
-  domains, endpoints and anything reading as credit never appear.
+  domains, endpoints and anything reading as credit never appear. One exception,
+  asked for by the owner on 2026-12-15: the training-data credit in
+  `docs/context-ranker.md`. Keep it.
 - Script facts and suffix corrections belong in ~/Projects/mongol-bichig, not
   here. Siblings: `docs/architecture.md`.
 

@@ -37,6 +37,7 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "prepublishOnly": "pnpm build && pnpm typecheck && pnpm test",
+    "prepare": "tsc -p tsconfig.build.json",
     "lint:output": "node scripts/lint-output.mjs",
     "status": "node scripts/status.mjs",
     "eval:parallel": "node scripts/eval-parallel.mjs",
