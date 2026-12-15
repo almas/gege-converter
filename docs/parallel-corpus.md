@@ -120,8 +120,9 @@ the signature of a silent offset, which would poison a gold set quietly.
 
 `bucketOf()` gives each sentence a stable 0–99 bucket from its Cyrillic alone,
 so it keeps its side of the split no matter what order files are read in or
-which batch it arrives in. Nothing splits on it yet — the whole corpus is eval
-while it is small. **When row-mining starts, the eval half has to stay
+which batch it arrives in. Since 2026-12-15 `scripts/train-context-model.mjs`
+splits on it: buckets 0–19 are held out and only scored, 20–99 train.
+Everything else still treats the whole corpus as eval. **When row-mining starts, the eval half has to stay
 untouched**, and a split that moves between runs cannot promise that.
 
 ## Collecting submissions

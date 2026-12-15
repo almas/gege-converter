@@ -191,7 +191,9 @@ Eight stages. Exactly one of them is statistical.
 | 8 | Validate (optional `validate` hook) | code |
 
 Stage 7 is the whole "model": a frequency number per lexicon row, multiplied
-by a penalty for how much segmentation the reading needed. It sits behind the
+by a penalty for how much segmentation the reading needed. An optional
+`contextRanker(model)` adds the neighbouring words, from a model you train
+yourself (`docs/context-ranker.md`); none ships with the package. It sits behind the
 `Ranker` interface, so a context n-gram — or anything else — can replace it
 without touching another stage:
 

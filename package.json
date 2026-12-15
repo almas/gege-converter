@@ -49,7 +49,8 @@
     "lock": "pnpm install --lockfile-only",
     "queue": "node scripts/build-review-queue.mjs",
     "verdicts": "node scripts/apply-verdicts.mjs",
-    "audit": "node scripts/audit-dictionaries.mjs"
+    "audit": "node scripts/audit-dictionaries.mjs",
+    "train:context": "node scripts/train-context-model.mjs --write-shift 0.25"
   },
   "publishConfig": {
     "access": "public"

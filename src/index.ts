@@ -9,6 +9,13 @@ import { verbEnding } from './verb.js';
 
 export { harmonyAgrees, harmonyOf, MVS, NNBSP } from './chars.js';
 export { splitClitics } from './clitics.js';
+export {
+  type ContextModel,
+  contextFeatures,
+  contextRanker,
+  foldScript,
+  readingClass,
+} from './context-rank.js';
 export { lexicon, lexiconIndex } from './data/lexicon.js';
 export { suffixes, suffixesEndingIn } from './data/suffixes.js';
 export { verbSuffixes, verbSuffixesEndingIn } from './data/verb-suffixes.js';
