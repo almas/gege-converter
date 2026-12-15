@@ -192,6 +192,9 @@ function spellings(
       ];
 }
 
+/** Where a bare toli headword lands under a verb reading of the same word. */
+const TOLI_UNDER_VERB = 0.5;
+
 /**
  * Every plausible traditional-script reading of one Cyrillic word, unranked.
  * Candidates that fail to romanize are dropped rather than emitted broken.
@@ -252,13 +255,24 @@ export function buildCandidates(
     const verb = parseVerb(normalized);
     if (verb !== undefined) {
       try {
+        const verbPrior =
+          (verb.stem.provenance === 'lexicon' ? 1 : HARVESTED_PRIOR) *
+          verb.suffix.share *
+          (verb.restored ? RESTORED_DISCOUNT : 1);
+        // A bare toli headword is the whole inflected word as the bulk
+        // dictionary happened to list it — гарч `γarči`, where the reader's
+        // rule for the converb gives `γarču`. Analysed off a reviewed stem,
+        // the verb reading is the stronger claim, so the headword is held
+        // under it rather than left to win on the toli prior alone.
+        for (const c of found) {
+          if (c.provenance === 'toli' && c.segmentation.suffixes.length === 0) {
+            c.prior = Math.min(c.prior, verbPrior * TOLI_UNDER_VERB);
+          }
+        }
         found.push({
           classical: verb.classical,
           script: toScript(verb.classical),
-          prior:
-            (verb.stem.provenance === 'lexicon' ? 1 : HARVESTED_PRIOR) *
-            verb.suffix.share *
-            (verb.restored ? RESTORED_DISCOUNT : 1),
+          prior: verbPrior,
           confidence: 0,
           provenance: verb.stem.provenance,
           segmentation: { stem: verb.stem.cyrillic, suffixes: [] },

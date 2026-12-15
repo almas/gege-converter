@@ -138,6 +138,9 @@ const CLITICS: ReadonlyArray<{ form: string; afterR: boolean }> = [
  */
 const NEGATIVE = { ending: 'гүй', word: 'үгүй' } as const;
 
+/** -хгүй typed with у for ү. Only after -х: see `splitOne`. */
+const NEGATIVE_TYPO = 'хгуй';
+
 /**
  * Shortest host we will split off. A one-letter host is never a noun phrase
  * taking a postposition, and it is where the gate actually leaks: яруу is
@@ -190,6 +193,14 @@ function splitOne(token: Token): Token[] | undefined {
     // монгол + the directive.
     if (stem.endsWith('р') !== afterR) continue;
     return splitAt(token, stem.length);
+  }
+
+  // A keyboard slip, у for ү, is common in typed text (удахгуй). After the
+  // infinitive -х the ending can only be the negative, so it is read as one;
+  // elsewhere -гуй is a real word (гуйх, "to beg") and is left alone.
+  if (normalized.endsWith(NEGATIVE_TYPO)) {
+    const host = normalized.slice(0, normalized.length - 'гуй'.length);
+    if (host.length >= MIN_HOST_LENGTH) return splitAt(token, host.length, NEGATIVE.word);
   }
 
   if (normalized.endsWith(NEGATIVE.ending)) {

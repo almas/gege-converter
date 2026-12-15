@@ -242,6 +242,11 @@ export type VerbEndingKind =
   | 'evidential'
   | 'negative'
   /**
+   * The voluntative, "let me / let us": хэлье `keley-e`, явъя `yabuy-a`.
+   * Added 2026-12-15; see `data/verb-suffixes.ts`.
+   */
+  | 'voluntative'
+  /**
    * The `-гч` agent noun. Derivational, not an inflection — the odd one out
    * in this list, and named here because the table that carries it is keyed
    * by this type. Added 2026-07-30; see `data/verb-suffixes.ts`.
@@ -300,6 +305,13 @@ export interface VerbSuffixEntry {
    * 2.2.3/39–40 states the condition that predicts all four.
    */
   linkingAfter?: StemCondition;
+  /**
+   * Set when the **Cyrillic** head left after peeling must end in a vowel or
+   * й, and is never vowel-restored. Exists for the bare voluntative -я/-е/-ё
+   * (байя, хийе): after a consonant those letters are the glide or a loanword
+   * (Азия, кафе), never this suffix, which there is written -ъя/-ье.
+   */
+  afterVowelOnly?: boolean;
 }
 
 export interface AnalyzedToken {

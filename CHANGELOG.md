@@ -1,5 +1,45 @@
 # Changelog
 
+## Unreleased
+
+**The voluntative.** хэлье, дуулъя, явъя, хийе are built as a verb stem plus
+`y-a`/`y-e`, with the linking `u`/`ü` after a consonant-final stem: `keley-e`,
+`daγulay-a`, `yabuy-a`, `kiy-e`. The 0.7.0 glide rule wrote them `keliy-e`,
+`duliy-a`. Rows for -ъя, -ъё, -ье, and bare -я/-е after a vowel or й only; the
+other spellings (-ья, -ъе, -ё) have no attestation yet. Not yet reader-reviewed
+as a class.
+
+**A user-reported sentence.** «Би одоо удахгуй очно. Энэ алдаа гарч байна»:
+- одоо is `odu`, not од + reflexive `odu-ban`, via a curated whole-word row.
+- алдаа is `aldaγ-a`; it was in no tier. алдаад stays the converb `aldaγad`
+  because a bare dative -д is no longer peeled from a perfective-converb ending,
+  the same guard the habitual already had.
+- удахгуй, typed with у for ү, is read as the negative: `udaqu üγei`. Only
+  after -х; гуйх is a real verb.
+- гарч is `γarču`: a bare toli headword (`γarči`) now ranks under a verb reading
+  built on a reviewed stem.
+
+Detached gold unchanged at 70.8%, attached 77.3% → 78.0%, rulings 173/173
+(`node scripts/eval.mjs`, `node scripts/eval-rulings.mjs`).
+
+⚠ The гарч change reaches further than гарч: 144 toli headwords that disagree
+with the verb table now lose to the verb reading. About three in four of
+those improve; about one in four are real nouns (данж, нөж) that now read as
+verbs. All 144 are in the audit queue below. Details in
+`docs/data-and-accuracy.md`, "The dictionary audit".
+
+**The error-log loop.** `reviewSignals(analyze(text))` returns the words a
+reader should check: guessed, toli-answered, or narrowly won. It returns words
+only, never the sentence, so a site can log them without keeping anyone's
+text. `scripts/build-review-queue.mjs` ranks a log into reader batches of at
+most 8. `scripts/apply-verdicts.mjs` turns the answers into lexicon rows and
+rulings tests, or into `it.todo` for inflected forms. See `docs/error-loop.md`.
+
+**The dictionary audit.** `scripts/audit-dictionaries.mjs` checks the
+harvested and toli tiers for converb vowels, verb-table disagreements, vowel
+harmony, non-initial o/ö, tier conflicts and inflected stems. Its `--log`
+output feeds the queue: 208 words, 26 batches, as of today.
+
 ## 0.8.2 — 2026-12-01
 
 **дүү is degüü.** дүү converts to `degüü`, the younger sibling (owner,

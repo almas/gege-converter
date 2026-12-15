@@ -46,7 +46,10 @@
     "naming": "node scripts/build-naming.mjs",
     "dev": "node scripts/serve.mjs",
     "ask": "node scripts/build-ask.mjs",
-    "lock": "pnpm install --lockfile-only"
+    "lock": "pnpm install --lockfile-only",
+    "queue": "node scripts/build-review-queue.mjs",
+    "verdicts": "node scripts/apply-verdicts.mjs",
+    "audit": "node scripts/audit-dictionaries.mjs"
   },
   "publishConfig": {
     "access": "public"

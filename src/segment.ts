@@ -116,7 +116,10 @@ export function segment(word: string, maxDepth: number = DEFAULT_MAX_DEPTH): Seg
   // of the suite asserts. The habitual is the one shape whose final letter is a
   // case suffix that can never be one here.
   const detected = verbEnding(word);
-  const ending = detected?.kind === 'participle-habitual' ? detected.ending : undefined;
+  const ending =
+    detected?.kind === 'participle-habitual' || detected?.kind === 'converb-perfective'
+      ? detected.ending
+      : undefined;
 
   const walk = (rest: string, chain: readonly SuffixEntry[]): void => {
     out.push({ stem: rest, suffixes: [...chain].reverse() });

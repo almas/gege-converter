@@ -661,6 +661,15 @@ export const lexicon: readonly LexiconEntry[] = [
   // it is repeated here because a curated key hides the harvested one.
   { cyrillic: 'дүү', classical: 'degüü', gloss: 'younger sibling', freq: 0.9, hiddenN: false },
   { cyrillic: 'дүү', classical: 'd1ēü', gloss: 'a grain measure', freq: 0.1, hiddenN: false },
+  // User report, 2026-12-15: «Энэ алдаа гарч байна» came out `alda-ban`. No
+  // tier had алдаа, so the harvest's ал + dative + reflexive and a guessed
+  // алда + reflexive were the only readings. Not yet reader-confirmed.
+  // Same report: одоо "now" came out `odu-ban`, од "star" + the reflexive,
+  // because the curated од outranked the harvest's whole-word одоо `odu`.
+  // A curated row for the whole word is the lexical fix; a global whole-word
+  // boost was tried and flips гэрээ (гэр + reflexive) to "contract".
+  { cyrillic: 'одоо', classical: 'odu', gloss: 'now', freq: 1, hiddenN: false },
+  { cyrillic: 'алдаа', classical: 'aldaγ-a', gloss: 'error, mistake', freq: 1, hiddenN: false },
 ];
 
 const buildIndex = (entries: readonly LexiconEntry[]): ReadonlyMap<string, LexiconEntry[]> => {

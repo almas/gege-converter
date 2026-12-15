@@ -854,3 +854,45 @@ side and MVS did not on the other, and almost every pair mismatched.
 It produced a plausible, quotable, completely wrong headline. This is precisely
 what CLAUDE.md's escape rule is for, and the rule was violated in a *script*
 rather than in `src/`, where the `grep -rlP` guard does not look.
+
+## The dictionary audit (2026-12-15)
+
+`node scripts/audit-dictionaries.mjs` checks the `harvested` and `toli` rows
+against things with more authority than they have. Numbers from that command
+on the 2026-12-15 tree:
+
+| check | harvested | toli | still emitted |
+|---|---|---|---|
+| converb-vowel (-ж/-ч row ending ǰi/či) | 6 | 26 | harvested 6, toli 0 |
+| verb-disagrees (row ≠ verb table on a reviewed stem) | 26 | 118 | harvested 26, toli 0 |
+| harmony (Cyrillic and Classical vowels disagree) | 13 | 29 | 13 + 28 |
+| non-initial-o (native words) | 2 | 11 | all loanwords |
+
+**None of these classes is safe to fix by rule, and that is the finding.**
+Read row by row, most flags are correct data that the rule misreads: гараж,
+гунж, данж and нөж are nouns, not converbs; нүүр really is `niγur`, a
+harmony shift between the two orthographies; баярлалаа `bayarlalaγ-a` is the
+lexicalised "thank you", not a past tense. A rule written from these lists
+would break more than it fixes — the same lesson as `repairDevoicedGa`
+(`.claude/rules/data-rows.md`).
+
+⚠ **The toli rows read 0 "still emitted" because of a ranking change, not a
+data fix.** Since 2026-12-15 a bare toli headword ranks under a verb reading
+built on a reviewed stem (`TOLI_UNDER_VERB` in `src/generate.ts`, for гарч).
+That changed 144 words. A read of every third one: roughly three in four
+improved (айв `ayuba`, оров `oruba`, сурч `surču`, and toli rows that were
+simply broken, `qöbbüdeγ`), and roughly one in four were real nouns that now
+get a verb reading (данж, нөж, хумсан, шүүсэн). Telling them apart needs
+context or a reader, not a spelling rule.
+
+So the audit's output is a reader queue, not a patch:
+
+```sh
+node scripts/audit-dictionaries.mjs --log .tmp/audit.jsonl
+node scripts/build-review-queue.mjs .tmp/audit.jsonl --out .tmp/queue-audit
+```
+
+On 2026-12-15 that is 208 open words, 26 batches of 8, each offering both
+competing readings. Answers go through `apply-verdicts.mjs` like any other
+batch (`docs/error-loop.md`). A noun the reader confirms becomes a curated row,
+which outranks the verb reading.

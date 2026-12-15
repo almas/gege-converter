@@ -55,6 +55,7 @@ Read on demand, not by default.
 - `docs/roadmap.md` — choosing what to work on next
 - `docs/rulings.md` — changing romanization, the guesser, the suffix table, tiers, or anything about o/ö
 - `docs/architecture-rationale.md` — re-litigating algorithm-vs-model
+- `docs/error-loop.md` — wiring a site to `reviewSignals`, or turning user reports into rows (`build-review-queue.mjs`, `apply-verdicts.mjs`)
 - `docs/parallel-corpus.md` — ingesting reader-written sentences, or scoring against them
 - `docs/shape-names.md` — the reader's names for letter shapes (титэм, гэдэс, шүд …)
 - mongol-bichig `skills/mongol-bichig/references/national-rule.md` and `national-rule-suffixes.md` — the 2026 national rule: which allomorph a stem selects, залгах vs дагуулах

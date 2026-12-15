@@ -54,6 +54,11 @@ const ENDINGS: ReadonlyArray<{
   { kind: 'converb-conditional', forms: ['вал', 'вэл', 'вол', 'вөл'], collision: 0.03 },
   { kind: 'converb-terminative', forms: ['тал', 'тэл', 'тол', 'төл'], collision: 0.12 },
   { kind: 'tense-present', forms: ['на', 'нэ', 'но', 'нө'], collision: 0.07 },
+  // The voluntative, hard- or soft-sign forms only. Bare -я/-е (байя, хийе)
+  // are converted by the verb table but not reported here: as a spelling test
+  // they would flag every Азия and кафе. Collision not yet measured over the
+  // corpus; the two signs before я/е/ё are rare outside verbs.
+  { kind: 'voluntative', forms: ['ъя', 'ъё', 'ье'], collision: 0 },
   // Before `-ч`, and that ordering is the whole fix: хөрвүүлэгч was being
   // reported as an imperfective converb because its final letter is ч, which
   // is a different suffix wearing the same last character. Measured collision

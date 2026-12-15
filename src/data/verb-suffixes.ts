@@ -568,6 +568,68 @@ export const verbSuffixes: readonly VerbSuffixEntry[] = [
     share: 0.5,
     linking: true,
   },
+
+  // The voluntative, added 2026-12-15 — the 0.7.0 glide rule's leftover
+  // (docs/roadmap.md: 278 types, 1,111 tokens). The glide rule wrote хэлье as
+  // `keliy-e`; the voluntative keeps the stem's own vowel and adds `y-a`/`y-e`,
+  // with the linking `u`/`ü` after a consonant-final Classical stem — the
+  // Classical grammars' -uy-a/-üy-e.
+  //
+  // ⚠ Thin evidence, stated as such. Mined from the bulk tiers by stripping the
+  // ending and restoring a dictionary verb stem: явъя `yabuy-a`, оръё `oruy-a`,
+  // үзье `üǰey-e`, байя `baiy-a` agree; идье `id1y-e` is the one dissent, an
+  // unreviewed harvested row. Plus the owner's хүргэе `kürgey-e` (2026-11-09).
+  // `attested` counts those. The same suffix spelled with the other sign
+  // (явья, үзъе) or bare -ё has no attestation in any tier and so no row yet —
+  // add one when the corpus shows it. Not yet reader-reviewed as a class;
+  // queue a spot-check before trusting the shares.
+  {
+    cyrillic: 'ъя',
+    classical: 'y-a',
+    kind: 'voluntative',
+    harmony: 'masculine',
+    attested: 2,
+    share: 1,
+    linking: true,
+  },
+  {
+    cyrillic: 'ъё',
+    classical: 'y-a',
+    kind: 'voluntative',
+    harmony: 'masculine',
+    attested: 1,
+    share: 1,
+    linking: true,
+  },
+  {
+    cyrillic: 'ье',
+    classical: 'y-e',
+    kind: 'voluntative',
+    harmony: 'feminine',
+    attested: 1,
+    share: 0.5,
+    linking: true,
+  },
+  {
+    cyrillic: 'я',
+    classical: 'y-a',
+    kind: 'voluntative',
+    harmony: 'masculine',
+    attested: 1,
+    share: 1,
+    linking: true,
+    afterVowelOnly: true,
+  },
+  {
+    cyrillic: 'е',
+    classical: 'y-e',
+    kind: 'voluntative',
+    harmony: 'feminine',
+    attested: 1,
+    share: 0.9,
+    linking: true,
+    afterVowelOnly: true,
+  },
 ];
 
 /** Verb suffix entries whose Cyrillic form ends `word`, longest first. */

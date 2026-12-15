@@ -18,6 +18,12 @@ export { attachParticles, particleCandidate } from './particles.js';
 export { renderDigits, renderNonWord, renderPunctuation } from './punctuation.js';
 export { frequencyRanker, rankCandidates } from './rank.js';
 export {
+  type ReviewReason,
+  type ReviewSignal,
+  type ReviewSignalOptions,
+  reviewSignals,
+} from './review.js';
+export {
   finalLetter,
   fromScript,
   isRomanizable,

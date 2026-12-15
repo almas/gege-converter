@@ -158,6 +158,13 @@ export function parseVerb(word: string): VerbParse | undefined {
   for (const suffix of verbSuffixesEndingIn(word)) {
     if (!harmonyAgrees(harmony, suffix.harmony)) continue;
     const head = word.slice(0, word.length - suffix.cyrillic.length);
+    if (suffix.afterVowelOnly === true) {
+      const last = head[head.length - 1];
+      if (last === undefined || !(VOWELS.has(last) || last === 'й')) continue;
+      const stem = index.get(head);
+      if (stem === undefined || !allomorphFits(suffix.after, stem.classical)) continue;
+      return { stem, suffix, classical: joinVerb(stem.classical, suffix) };
+    }
     for (let i = head.length; i >= MIN_STEM_LENGTH; i--) {
       const stem = index.get(head.slice(0, i));
       if (stem === undefined) continue;
