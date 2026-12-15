@@ -6,11 +6,14 @@
 against its neighbouring words, on top of the frequency ranker. Pass it as
 `ranker`. `scripts/train-context-model.mjs` learns the model from parallel
 text: the lyrics corpus, and the private corpus when given. On held-out
-sentences top-1 goes **74.40% → 74.88%**, held-out inflected words 72.4% → 74.6%, verbs
-72.8% → 73.8%, and rulings stay 173/173. Two rules keep it from importing the
+sentences top-1 goes **74.45% → 74.91%**, held-out inflected words 72.4% → 74.6%, verbs
+72.8% → 73.8%, and rulings stay 173/173. Three rules keep it from importing the
 training text's convention: the model moves a score by at most 0.25 in log
-terms, and it never sinks a curated reading. No model ships; see
-`docs/context-ranker.md`. The default ranker is unchanged.
+terms, it never sinks a curated reading, and training maps the corpus's
+accusative-before-case (цайгаа `čai-yi-ban`) to the reader's form (`čai-ban`).
+No model ships in the package; blogmn.net loads one. The fork installs from
+GitHub (`prepare`, `.npmrc`); see `docs/context-ranker.md`. The default ranker
+is unchanged.
 
 **Verbs: toli infinitives are verb stems.** The verb-stem index took stems
 only from the harvested and curated tiers. It now also takes the `-х`

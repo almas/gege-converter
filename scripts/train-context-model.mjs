@@ -125,7 +125,10 @@ function examples(sentence) {
     });
     if (candidates.length === 0) continue;
     const ref = fold(bi[i]);
-    const match = candidates.findIndex((c) => fold(c.script) === ref);
+    const match = readerForm(
+      candidates,
+      candidates.findIndex((c) => fold(c.script) === ref),
+    );
     const context = { tokens, index };
     out.push({
       gold: match,
@@ -137,6 +140,31 @@ function examples(sentence) {
   return out;
 }
 
+/**
+ * The lyrics write the accusative before a following case or the reflexive
+ * (`čai-yi-ban`, `degüü-yi-eče`); the reader's convention does not
+ * (`toluγai-ban`, `γer-e-ben`, `degüü-eče` in test/rulings.test.ts). Where the
+ * reference is such a reading and the same stem has the reading without that
+ * accusative, the reader's form is the answer. Learned unmapped, the model
+ * picked the corpus's habit up and spent its whole 0.25 on it.
+ */
+let retargeted = 0;
+const cats = (c) => c.segmentation.suffixes.map((s) => s.category);
+function readerForm(candidates, gold) {
+  if (gold < 0) return gold;
+  const c = candidates[gold];
+  const own = cats(c);
+  const k = own.indexOf('accusative');
+  if (k < 0 || k === own.length - 1) return gold;
+  const want = [...own.slice(0, k), ...own.slice(k + 1)].join('+');
+  const plain = candidates.findIndex(
+    (d) => d.segmentation.stem === c.segmentation.stem && cats(d).join('+') === want,
+  );
+  if (plain < 0) return gold;
+  retargeted++;
+  return plain;
+}
+
 const train = [];
 const test = [];
 const t0 = Date.now();
@@ -146,7 +174,8 @@ for (const s of sentences) {
 }
 console.log(
   `${sentences.length} sentences (${corpus.pairs.length} from the private corpus) → ` +
-    `${train.length} train / ${test.length} held-out aligned words, ${((Date.now() - t0) / 1000).toFixed(0)}s`,
+    `${train.length} train / ${test.length} held-out aligned words, ${((Date.now() - t0) / 1000).toFixed(0)}s;` +
+    ` ${retargeted} accusative-before-case references mapped to the reader's form`,
 );
 
 // ---------------------------------------------------------------- training

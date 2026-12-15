@@ -37,16 +37,16 @@ only scored.
 **Retrain after upgrading the converter.** The per-word features key on the
 spellings this build emits; a model from an older build silently loses them.
 
-## Two safety rules, and why
+## Three safety rules, and why
 
 Measured 2026-12-15 on converter 0.8.2 + the `error-loop-and-audit` branch,
 lyrics only (no private corpus on the machine):
 
 | model | held-out sentences | reader rulings | held-out inflected words | held-out verbs |
 |---|---|---|---|---|
-| none | 74.40% | 173/173 | 72.4% | 72.8% |
-| uncapped | 76.21% | **165/173** | 71.0% | 74.9% |
-| cap 0.25, curated never sunk | **74.88%** | **173/173** | **74.6%** | **73.8%** |
+| none | 74.45% | 173/173 | 72.4% | 72.8% |
+| uncapped | 76.24% | **168/173** | 71.1% | 74.9% |
+| cap 0.25, curated never sunk | **74.91%** | **173/173** | **74.6%** | **73.8%** |
 
 All four columns are printed by `train-context-model.mjs`: buckets 0–19 for
 sentences, then `convert` with and without the written model over
@@ -54,7 +54,8 @@ sentences, then `convert` with and without the written model over
 (exact script match). The uncapped row comes from `--max-shift Infinity` and
 an uncapped model.
 
-The uncapped model is the better *corpus* fit and the worse converter. The
+The held-out baseline counts the reader's form as right where rule 3 maps
+it. The uncapped model is the better *corpus* fit and the worse converter. The
 lyrics' bichig is another converter's output, written to Inner Mongolian
 convention. Trained freely, the model imports that convention: accusative
 before the reflexive (толгойгоо `toluγai-yi-ban` for the reader's
@@ -66,6 +67,15 @@ before the reflexive (толгойгоо `toluγai-yi-ban` for the reader's
 2. **A curated reading is never sunk.** A `lexicon`-tier reading was reviewed
    by a bichig reader; the model may lift it, never push it down. Without this,
    the user-reported одоо went back to `odu-ban`.
+3. **The corpus's accusative is mapped to the reader's form in training.** The
+   lyrics write an accusative before a following case or the reflexive
+   (цайгаа as `čai-yi-ban`); the reader does not (`čai-ban`, and толгойгоо,
+   гэрээгээ, дүүгээс in the rulings). When the reference is such a reading and
+   the same stem has it without the accusative, that is the target. Without
+   this the capped model still turned цайгаа into `čai-yi-ban` on blogmn.net's
+   test sentences. Where the Cyrillic writes the accusative itself (таныгаа,
+   түүнийгээ) `tan-i-ban` stays, and the model now prefers it over the base
+   ranker's genitive.
 
 Style is folded away as well. Readings that differ only in a connector, FVS
 or the V+y+i diphthong share one `r|` feature, and training sees only the
