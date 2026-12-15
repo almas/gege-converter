@@ -234,7 +234,9 @@ describe('the verb path is a fallback, not a preference', () => {
     // reader ruled on it. The guard is about which *reading* wins, so the
     // dative stays the expected answer — only its spelling moved.
     expect(analyze('ахад')[0]?.candidates[0]?.classical).toBe('aq-a-du');
-    expect(parseVerb('мод')?.classical).toBe('moγad');
+    // мод no longer parses at all since 2026-12-15: a one-letter head (м) is
+    // too short to restore a vowel onto. The outcome guarded is unchanged.
+    expect(parseVerb('мод')).toBeUndefined();
     expect(analyze('мод')[0]?.candidates[0]?.classical).toBe('modu');
   });
 });

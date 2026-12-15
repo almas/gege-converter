@@ -678,6 +678,30 @@ export const suffixes: readonly SuffixEntry[] = [
     after: 'vowel',
     separate: true,
   },
+  // The reflexive, the same contraction: байгаль + аа is байгалиа, морь + оо
+  // is морио, тамхи + аа тамхиа. Added 2026-12-15 from the gold (байгалиа
+  // `baiγali-ban`, морио `mori-ban`) and the 0.7.0 leftover in
+  // docs/roadmap.md (110 types). One letter long, so pinned to a Cyrillic и
+  // before it as well as a vowel-final Classical stem. Masculine only: no
+  // feminine form is attested in any tier.
+  {
+    cyrillic: 'а',
+    classical: 'ban',
+    category: 'reflexive',
+    harmony: 'masculine',
+    after: 'vowel',
+    afterCyrillic: 'и',
+    separate: true,
+  },
+  {
+    cyrillic: 'о',
+    classical: 'ban',
+    category: 'reflexive',
+    harmony: 'masculine',
+    after: 'vowel',
+    afterCyrillic: 'и',
+    separate: true,
+  },
   {
     cyrillic: 'уд',
     classical: 'nuγud',

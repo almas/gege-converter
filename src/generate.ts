@@ -9,6 +9,7 @@ import {
   RESTORED_DISCOUNT,
   resolveStem,
   type StemMatch,
+  TOLI_PRIOR,
   withUnstableN,
 } from './stem.js';
 import type { Candidate, ConvertOptions, Segmentation, StylisticSuffixes } from './types.js';
@@ -256,7 +257,11 @@ export function buildCandidates(
     if (verb !== undefined) {
       try {
         const verbPrior =
-          (verb.stem.provenance === 'lexicon' ? 1 : HARVESTED_PRIOR) *
+          (verb.stem.provenance === 'lexicon'
+            ? 1
+            : verb.stem.provenance === 'toli'
+              ? TOLI_PRIOR
+              : HARVESTED_PRIOR) *
           verb.suffix.share *
           (verb.restored ? RESTORED_DISCOUNT : 1);
         // A bare toli headword is the whole inflected word as the bulk
@@ -265,7 +270,14 @@ export function buildCandidates(
         // the verb reading is the stronger claim, so the headword is held
         // under it rather than left to win on the toli prior alone.
         for (const c of found) {
-          if (c.provenance === 'toli' && c.segmentation.suffixes.length === 0) {
+          if (
+            verb.stem.provenance !== 'toli' &&
+            // -тал has the highest noun collision of any ending (verb.ts):
+            // суртал "propaganda" is a toli noun, not сура- + тал.
+            verb.suffix.kind !== 'converb-terminative' &&
+            c.provenance === 'toli' &&
+            c.segmentation.suffixes.length === 0
+          ) {
             c.prior = Math.min(c.prior, verbPrior * TOLI_UNDER_VERB);
           }
         }

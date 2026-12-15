@@ -249,22 +249,24 @@ only, so a typo fails the build instead of shipping malformed Unicode.
 
 Ordered by how much they cost.
 
-- **Verb morphology is partial.** It is no longer absent — 34 verb-suffix rows
-  build the participles, the converbs and the past tenses, so ирж → `ireǰü` and
-  харав → `qaraba` are constructed rather than memorised. But on 197 held-out
-  verb forms top-1 is **50.8%**, and this is still the biggest single gap:
+- **Verb morphology is partial.** It is no longer absent — 39 verb-suffix rows
+  build the participles, the converbs, the past tenses and the voluntative, so
+  ирж → `ireǰü` and харав → `qaraba` are constructed rather than memorised. On
+  197 held-out verb forms top-1 is **72.1%** (`node scripts/status.mjs`,
+  2026-12-15; it was 51.8% before the `toli` tier's infinitives became verb
+  stems). It is still the biggest single gap:
   **20.9% of running-text words carry a verb ending, and 45.2% of everything the
   guesser emits is verb-shaped.** That second figure rose sharply in 0.5.0 while
   the first fell, and both moves are the same event: the `toli` tier absorbed a
   large share of the *nominal* guesses, so what the guesser still emits is now
   far more concentrated in verbs. The gap did not widen; it got easier to see.
 
-  The failure has moved, which changes what would fix it. **79 of the 91
+  The failure has moved, which changes what would fix it. **46 of the 47
   guess-tier verb failures never segment at all** — the suffix row exists and is
-  waiting for a stem that the dictionary does not have. That is a data problem
-  now, not a morphology one. The remaining 12 segment and then lose to a
-  competing nominal reading: бодлоо is ranked as `bodul-iyan` (reflexive) rather
-  than as the past, because ranking is a static unigram prior with no context.
+  waiting for a stem that no tier has, `toli` included. That is a data problem,
+  not a morphology one, and the error-log loop (`docs/error-loop.md`) is how
+  those stems get found. Ranking is still a static unigram prior with no
+  context: бодлоо is ranked as `bodul-iyan` (reflexive) rather than as the past.
 - **The guesser is deliberately minimal.** It collapses long vowels and
   transliterates; it does *not* reverse the `V+γ/g+V` contraction that produced
   them (улаан ← *ulaγan*). That is not laziness — the origin is **not derivable

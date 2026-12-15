@@ -107,6 +107,12 @@ export interface SuffixEntry {
    */
   separate: boolean;
   /**
+   * The **Cyrillic** left after peeling must end in this letter. For surface
+   * forms too short to be safe on their own: the reflexive -а after и
+   * (тамхиа, байгалиа) must not peel тала into тал + а.
+   */
+  afterCyrillic?: string;
+  /**
    * Both spellings of this ending are correct, so the join is a style and not
    * a fact about the row: `ConvertOptions.stylisticSuffixes` picks it, and the
    * other spelling stays a lower-ranked candidate. Set on the -тай³ rows.

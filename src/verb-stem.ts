@@ -21,6 +21,7 @@ import { allomorphFits } from './allomorph.js';
 import { harmonyAgrees, harmonyOf } from './chars.js';
 import { harvestedLexicon } from './data/harvested-lexicon.js';
 import { lexicon } from './data/lexicon.js';
+import { toliIndex } from './data/toli-lexicon.js';
 import { verbSuffixesEndingIn } from './data/verb-suffixes.js';
 import type { Provenance, VerbSuffixEntry } from './types.js';
 
@@ -43,6 +44,23 @@ export interface VerbStem {
 }
 
 const index = new Map<string, VerbStem>();
+
+// The toli tier first, so every reviewed tier below overwrites it. Added
+// 2026-12-15: 90 of the 91 guessed verb-gold failures never segmented because
+// the stem was missing, and toli carries the infinitive for most of them
+// (хүлээх, захиалах, багтах). Only the first infinitive reading of a headword
+// is taken. A toli stem is never "a real reading" for any gate that asks —
+// its provenance stays `toli`, per CLAUDE.md.
+for (const [headword, readings] of toliIndex) {
+  if (!headword.endsWith('х')) continue;
+  const reading = readings.find((r) => INFINITIVE.test(r));
+  if (reading === undefined) continue;
+  const cyrillic = headword.slice(0, -1);
+  const classical = reading.replace(INFINITIVE, '');
+  if (cyrillic.length < MIN_STEM_LENGTH || classical.length < MIN_STEM_LENGTH) continue;
+  index.set(cyrillic, { cyrillic, classical, provenance: 'toli' });
+}
+
 for (const entry of [...harvestedLexicon, ...lexicon]) {
   if (!entry.cyrillic.endsWith('х') || !INFINITIVE.test(entry.classical)) continue;
   const cyrillic = entry.cyrillic.slice(0, -1);
@@ -101,12 +119,13 @@ const STEM_VOWELS = [...'эаоөиуү'];
  * candidate and keeps only those that are attested infinitives. Nothing is
  * invented: a head with no attested completion simply does not parse.
  */
-function restoreStemVowel(head: string): VerbStem[] {
+function restoreStemVowel(head: string, allowToli: boolean): VerbStem[] {
   const last = head[head.length - 1];
-  if (last === undefined || VOWELS.has(last)) return [];
+  // One letter is not a stem to restore: год is not гэ- + од, мөд not мо- + өд.
+  if (last === undefined || VOWELS.has(last) || head.length < MIN_STEM_LENGTH) return [];
   const out: VerbStem[] = [];
   for (const v of STEM_VOWELS) {
-    const stem = index.get(`${head}${v}`);
+    const stem = lookup(`${head}${v}`, allowToli);
     if (stem !== undefined) out.push(stem);
   }
   return out;
@@ -154,6 +173,21 @@ function joinVerb(stem: string, suffix: VerbSuffixEntry): string {
  * module exists to avoid.
  */
 export function parseVerb(word: string): VerbParse | undefined {
+  // Reviewed stems first, by every path, and only then the toli tier — the
+  // same order `resolveStem` keeps. Without the two passes an exact toli stem
+  // (ахад as аха- + ад) beats a reviewed one found by restoring a vowel
+  // (ахи- + ад), which is the "weak tier stops a better path" failure
+  // CLAUDE.md warns about.
+  return parseWith(word, false) ?? parseWith(word, true);
+}
+
+/** A stem, unless it is a toli stem and toli is not yet allowed. */
+const lookup = (key: string, allowToli: boolean): VerbStem | undefined => {
+  const stem = index.get(key);
+  return stem !== undefined && (allowToli || stem.provenance !== 'toli') ? stem : undefined;
+};
+
+function parseWith(word: string, allowToli: boolean): VerbParse | undefined {
   const harmony = harmonyOf(word);
   for (const suffix of verbSuffixesEndingIn(word)) {
     if (!harmonyAgrees(harmony, suffix.harmony)) continue;
@@ -161,12 +195,12 @@ export function parseVerb(word: string): VerbParse | undefined {
     if (suffix.afterVowelOnly === true) {
       const last = head[head.length - 1];
       if (last === undefined || !(VOWELS.has(last) || last === 'й')) continue;
-      const stem = index.get(head);
+      const stem = lookup(head, allowToli);
       if (stem === undefined || !allomorphFits(suffix.after, stem.classical)) continue;
       return { stem, suffix, classical: joinVerb(stem.classical, suffix) };
     }
     for (let i = head.length; i >= MIN_STEM_LENGTH; i--) {
-      const stem = index.get(head.slice(0, i));
+      const stem = lookup(head.slice(0, i), allowToli);
       if (stem === undefined) continue;
       // The stem must account for the whole head; a leftover means this is a
       // different, longer verb we do not know rather than a licence to drop
@@ -183,7 +217,7 @@ export function parseVerb(word: string): VerbParse | undefined {
     // restoring on the full head is still the right next thing to try. Either
     // way a stem spelled out in full has already returned: it always outranks
     // one recovered by putting a vowel back.
-    const [restored] = restoreStemVowel(head).filter((s) =>
+    const [restored] = restoreStemVowel(head, allowToli).filter((s) =>
       allomorphFits(suffix.after, s.classical),
     );
     if (restored !== undefined) {

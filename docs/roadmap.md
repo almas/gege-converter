@@ -10,12 +10,14 @@ appeal.
 Two groups the glide rule now spells `…iy-a`/`…iy-e` that were wrong before
 and are wrong now, differently (CHANGELOG 0.7.0):
 
-- [ ] **The voluntative** (дуулъя, хэлье, үнсье; 278 types, 1,111 tokens):
-      a verb plus -я/-е, not a glide. Needs a voluntative row in the verb
-      suffix table so the stem keeps its own vowel (хэлье `keley-e`).
-- [ ] **An и-final stem with a vowel-initial suffix** (тамхиа, салхиар,
-      сургуулиа; 110 types, 285 tokens): the segmenter misses тамхи + the
-      reflexive, so the guesser writes `tamqiy-a` for `tamaki-ban`.
+- [x] **The voluntative** (дуулъя, хэлье, үнсье; 278 types, 1,111 tokens):
+      done 2026-12-15, rows in `src/data/verb-suffixes.ts`. Thinly attested
+      and not yet reader-reviewed as a class; -ья/-ъе/-ё still have no row.
+- [x] **An и-final stem with a vowel-initial suffix** (тамхиа, салхиар,
+      сургуулиа; 110 types, 285 tokens): done 2026-12-15 — a short
+      reflexive -а/-о after и, and сургуули- restored to сургууль before a
+      vowel suffix (`src/segment.ts`). Masculine only; no feminine form is
+      attested.
 
 ## ⭐ Where the remaining loss actually is — measured 2026-08-10
 

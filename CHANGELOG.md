@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+**Verbs: toli infinitives are verb stems.** The verb-stem index took stems
+only from the harvested and curated tiers. It now also takes the `-х`
+infinitives of the `toli` tier (хүлээх, захиалах, багтах) as its lowest tier,
+tried only after every reviewed stem, exact or vowel-restored. Held-out verb
+top-1 **51.8% → 72.1%** (`node scripts/status.mjs`): toli stems are right 41
+times of 46 where they fire. None of the 46 forms is itself a toli headword,
+so this is not the 2026-08-10 holdout leak again.
+
+**Nouns: three segmenter fixes.** Held-out detached gold **70.8% → 72.4%**,
+whole fixture **71.9% → 73.2%** (`node scripts/eval.mjs`):
+- A ь-final stem is found before a vowel suffix: сургуулиа `surγaγuli-ban`,
+  мориор `mori-bar`, байгалийнхаа `baiγali-yin-iyan`.
+- The reflexive -а/-о after и (тамхиа `tamaqi-ban`, морио `mori-ban`); one
+  letter long, so it needs a Cyrillic и and at least three letters before it.
+- Only а/о/э/ө are dropped as a linking vowel; ангиудад is анги + уд + ад, no
+  longer анги + д + д. The same case twice in a row is refused outright.
+
+Also: a verb stem is never restored onto a one-letter head (год, мөд), and
+a bare toli noun is no longer demoted under a -тал terminative (суртал).
+
+Across all 49,841 dictionary headwords, 38 now convert differently from
+0.8.2, nearly all for the better (сурч `surču`, таяг `tayaγ`, хаая `qaγay-a`).
+Toli headwords in -иа now read as stem + reflexive (амиа `ami-ban`, толио
+`toli-ban`). Rulings 173/173 throughout.
+
 **The voluntative.** хэлье, дуулъя, явъя, хийе are built as a verb stem plus
 `y-a`/`y-e`, with the linking `u`/`ü` after a consonant-final stem: `keley-e`,
 `daγulay-a`, `yabuy-a`, `kiy-e`. The 0.7.0 glide rule wrote them `keliy-e`,

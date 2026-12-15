@@ -47,13 +47,17 @@ const SLOT: Record<SuffixCategory, number> = {
  * May `suffix` sit immediately inside the chain peeled so far?
  *
  * Suffixes are peeled outermost-first, so slots must not increase as we move
- * inward. Equal slots are allowed: stacked case suffixes are rare but this is
- * not the place to rule on them, and forbidding them would be a second change
- * hiding inside this one.
+ * inward. Equal slots are allowed: stacked case suffixes are rare but real
+ * (авгынд, genitive + dative). The same category twice is not.
  */
 const fitsOrder = (suffix: SuffixEntry, chain: readonly SuffixEntry[]): boolean => {
   const outer = chain[chain.length - 1];
-  return outer === undefined || SLOT[suffix.category] <= SLOT[outer.category];
+  if (outer === undefined) return true;
+  // The same case twice in a row is never a reading — анги + д + д for
+  // ангиудад (2026-12-15). Different cases may still stack (авгынд, genitive
+  // + dative), and word-forming suffixes may repeat.
+  if (suffix.category === outer.category && suffix.category !== 'derivational') return false;
+  return SLOT[suffix.category] <= SLOT[outer.category];
 };
 
 /**
@@ -66,10 +70,38 @@ const fitsOrder = (suffix: SuffixEntry, chain: readonly SuffixEntry[]): boolean 
  * ranking pick. Both are returned because the vowel is not always epenthetic
  * (мод + д → модод, but note + д would be genuine).
  */
+/**
+ * Shortest Cyrillic left before a contracted one-letter suffix. Every real
+ * case has three letters or more (тамхи, хони, ами); two let би + о read as
+ * the pronoun plus a reflexive.
+ */
+const MIN_CONTRACTED_STEM = 3;
+
+/**
+ * The vowels Khalkha inserts to break a cluster before a consonant suffix —
+ * хот + о + д, гэр + э + эс. Only these four: a stem-final у/ү/и is the stem's
+ * own letter, and dropping it made ангиудад (анги + уд + ад) read as
+ * анги + д + д, two datives (2026-12-15).
+ */
+
+const EPENTHETIC: ReadonlySet<string> = new Set([...'аоэө']);
+
 const stemForms = (peeled: string, suffix: SuffixEntry): string[] => {
   const forms = [peeled];
   const suffixHead = suffix.cyrillic[0];
   const stemTail = peeled[peeled.length - 1];
+  // A ь-final stem shows its ь as и before a vowel-initial suffix: сургууль +
+  // аа is сургуулиа, морь + оор мориор, байгаль + аас байгалиас. Offer the ь
+  // spelling too, so the dictionary row is found rather than guessed at. Not
+  // on a two-letter remainder: нийнтэг must not become the particle нь.
+  if (
+    stemTail === 'и' &&
+    suffixHead !== undefined &&
+    isCyrillicVowel(suffixHead) &&
+    peeled.length >= MIN_CONTRACTED_STEM
+  ) {
+    forms.push(`${peeled.slice(0, -1)}ь`);
+  }
   // …but only when the consonant that triggered it is the SUFFIX's. On the
   // тогтворгүй-н genitives (-ны/-ний read as stem-н plus -ы/-ий) the leading н
   // is the stem's own letter, so there is no consonant cluster to break up and
@@ -81,7 +113,7 @@ const stemForms = (peeled: string, suffix: SuffixEntry): string[] => {
     suffixHead !== undefined &&
     stemTail !== undefined &&
     !isCyrillicVowel(suffixHead) &&
-    isCyrillicVowel(stemTail)
+    EPENTHETIC.has(stemTail)
   ) {
     forms.push(peeled.slice(0, -1));
   }
@@ -109,7 +141,11 @@ export function segment(word: string, maxDepth: number = DEFAULT_MAX_DEPTH): Seg
   // not a reading of anything. Only the outermost peel can collide, since the
   // ending sits at the end of the word.
   //
-  // ONLY the habitual. The obvious generalisation — guard every verb ending —
+  // The habitual, and since 2026-12-15 the perfective converb (-аад/-ээд…):
+  // a bare dative -д after a long vowel collides with it (алдаа + д against
+  // the reader's алдаад `aldaγad`), and the gold has one such dative in 1,884.
+  //
+  // Not every ending. The obvious generalisation — guard every verb ending —
   // was measured and is worse: it costs as much as it saves, because `-лаа/-лээ`
   // is usually not a past tense at all but an ordinary noun plus the reflexive
   // (сэтгэл + ээ, ажил + аа), and blocking that reading breaks words the rest
@@ -136,6 +172,12 @@ export function segment(word: string, maxDepth: number = DEFAULT_MAX_DEPTH): Seg
         continue;
       }
       const peeled = rest.slice(0, rest.length - suffix.cyrillic.length);
+      if (
+        suffix.afterCyrillic !== undefined &&
+        (!peeled.endsWith(suffix.afterCyrillic) || peeled.length < MIN_CONTRACTED_STEM)
+      ) {
+        continue;
+      }
       for (const stem of stemForms(peeled, suffix)) {
         if (stem.length < MIN_STEM_LENGTH) continue;
         walk(stem, [...chain, suffix]);
